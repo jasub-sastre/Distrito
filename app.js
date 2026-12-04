@@ -564,10 +564,118 @@ function render() {
       : "") + views[page]();
   if (page === "office") {
     cleanup = drawOffice($("floor"), s.agents, (id) =>
-      profile(typeof id === "object" ? id.id : id),
+      visit("profile", typeof id === "object" ? id.id : id),
     );
   }
 }
+const screens = {
+  context: (id) => {
+    const a = getAgent(id);
+    panel(
+      "Contexto de " + a.name,
+      '<div class="box"><h3>Próxima presentación</h3><p class="preserve">' +
+        e(a.preview) +
+        '</p><h3>Último contexto enviado desde Distrito</h3><p class="preserve">' +
+        e(a.lastBrief || "Sin envío registrado") +
+        "</p><h3>MCP local de esta ficha</h3><code>" +
+        e(location.origin + "/api/mcp/" + id) +
+        "</code></div>",
+    );
+  },
+  folder: folderForm,
+  upload: uploadFiles,
+  openFolder: (id) => {
+    currentFolder = id;
+    render();
+  },
+  agent: agentForm,
+  profile,
+  task: taskForm,
+  showtask: showTask,
+  doc: docForm,
+  showdoc: showDoc,
+  bind,
+};
+
+let stack = [];
+const drafts = new Map();
+history.replaceState({ page, currentFolder, stack }, "");
+function remember() {
+  const current = stack.at(-1);
+  if (current) {
+    current.scroll = $("panel").scrollTop;
+    const form = $("modalBody").querySelector("form");
+    if (form && !form.dataset.saved)
+      drafts.set(
+        current.key,
+        Array.from(form.elements).map((el) => [el.value, el.checked]),
+      );
+  }
+  const focused = document.activeElement;
+  if (focused?.dataset.act) {
+    const target = { act: focused.dataset.act, id: focused.dataset.id };
+    if (current) current.focus = target;
+    else history.replaceState({ ...history.state, focus: target }, "");
+  }
+  history.replaceState({ ...history.state, stack, scroll: window.scrollY }, "");
+}
+function visit(act, id, replace = false) {
+  remember();
+  const item = { act, id, key: crypto.randomUUID() };
+  if (replace) stack.pop();
+  stack.push(item);
+  history[replace ? "replaceState" : "pushState"](
+    { ...history.state, stack },
+    "",
+  );
+  display();
+}
+function display() {
+  const item = stack.at(-1);
+  if (item) {
+    screens[item.act](item.id);
+    const form = $("modalBody").querySelector("form");
+    if (form)
+      Array.from(form.elements).forEach((el, i) => {
+        const saved = drafts.get(item.key)?.[i];
+        if (!saved || el.type === "file" || el.tagName === "BUTTON") return;
+        el.value = saved[0];
+        if (el.type === "checkbox") el.checked = saved[1];
+      });
+    $("panel").scrollTop = item.scroll || 0;
+    $("modalTitle").focus({ preventScroll: true });
+  } else {
+    $("panel").close();
+    render();
+    window.scrollTo(0, history.state.scroll || 0);
+  }
+  const focus = item ? item.focus : history.state.focus;
+  if (focus)
+    Array.from(
+      (item ? $("modalBody") : $("content")).querySelectorAll("[data-act]"),
+    )
+      .find((b) => b.dataset.act === focus.act && b.dataset.id === focus.id)
+      ?.focus({ preventScroll: true });
+}
+window.addEventListener("popstate", (ev) => {
+  if (!ev.state?.stack) return;
+  const prev = stack.at(-1),
+    form = $("modalBody").querySelector("form");
+  if (prev && form && !form.dataset.saved)
+    drafts.set(
+      prev.key,
+      Array.from(form.elements).map((el) => [el.value, el.checked]),
+    );
+  page = ev.state.page;
+  currentFolder = ev.state.currentFolder;
+  stack = ev.state.stack;
+  display();
+});
+$("back").onclick = () => history.back();
+$("panel").oncancel = (ev) => {
+  ev.preventDefault();
+  history.back();
+};
 function panel(heading, html) {
   $("modalTitle").textContent = heading;
   $("modalBody").innerHTML = html;
@@ -920,48 +1028,29 @@ document.addEventListener("click", async (ev) => {
   const b = ev.target.closest("[data-act]");
   if (!b) return;
   const { act, id } = b.dataset;
-  const actions = {
-    context: (id) => {
-      const a = getAgent(id);
-      panel(
-        "Contexto de " + a.name,
-        '<div class="box"><h3>Próxima presentación</h3><p class="preserve">' +
-          e(a.preview) +
-          '</p><h3>Último contexto enviado desde Distrito</h3><p class="preserve">' +
-          e(a.lastBrief || "Sin envío registrado") +
-          "</p><h3>MCP local de esta ficha</h3><code>" +
-          e(location.origin + "/api/mcp/" + id) +
-          "</code></div>",
-      );
-    },
-    folder: folderForm,
-    upload: uploadFiles,
-    openFolder: (id) => {
-      currentFolder = id;
-      render();
-    },
-    agent: agentForm,
-    profile,
-    task: taskForm,
-    showtask: showTask,
-    doc: docForm,
-    showdoc: showDoc,
-    bind,
-  };
-  if (actions[act]) {
-    actions[act](id);
+  if (act === "upload") {
+    uploadFiles();
     return;
   }
-  if (act === "nav") {
-    page = id;
+  if (act === "nav" || act === "openFolder") {
+    remember();
+    if (act === "nav") page = id;
+    else currentFolder = id;
+    history.pushState({ page, currentFolder, stack: [] }, "");
     render();
+    return;
+  }
+  if (Object.hasOwn(screens, act)) {
+    visit(act, id);
     return;
   }
   b.disabled = true;
   try {
     await change(act === "read" ? "inbox" : act, { id });
-    if (act === "launch" || act === "introduce") profile(id);
-    else if (act !== "read") showTask(id);
+    if (act === "launch" || act === "introduce") {
+      if (stack.at(-1)?.act === "profile") profile(id);
+      else visit("profile", id);
+    } else if (act !== "read") showTask(id);
     notice("Cambio guardado");
   } catch (err) {
     notice(err.message);
@@ -975,7 +1064,7 @@ document.addEventListener("click", async (ev) => {
     b.disabled = false;
   }
 });
-$("modalBody").addEventListener("submit", async (ev) => {
+document.addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const form = ev.target,
     kind = form.dataset.form,
@@ -1010,15 +1099,22 @@ $("modalBody").addEventListener("submit", async (ev) => {
           throw Error("Ficha guardada. " + err.message);
         }
       }
-      profile(saved.id);
+      form.dataset.saved = "true";
+      drafts.delete(stack.at(-1)?.key);
+      if (stack.at(-2)?.act === "profile" && stack.at(-2).id === saved.id)
+        history.back();
+      else visit("profile", saved.id, true);
       notice(
         fd.has("launchNow") ? "Sesión creada y vinculada" : "Ficha guardada",
       );
       return;
     }
     await change(kind, data);
-    if (kind === "note" || kind === "bind") profile(id);
-    else $("panel").close();
+    form.dataset.saved = "true";
+    drafts.delete(stack.at(-1)?.key);
+    if (kind === "company") return notice("Guardado");
+    if (kind === "note") profile(id);
+    else history.back();
     notice("Guardado");
   } catch (err) {
     form.querySelector(".error").textContent = err.message;
@@ -1026,7 +1122,7 @@ $("modalBody").addEventListener("submit", async (ev) => {
     submit.disabled = false;
   }
 });
-$("close").onclick = () => $("panel").close();
+$("close").onclick = () => history.go(-stack.length);
 $("refresh").onclick = refresh;
 $("refresh").innerHTML = icon("refresh") + "Actualizar";
 load(true).catch((err) => {

@@ -30,9 +30,10 @@
       </header>
       <div id="content" aria-live="off"></div>
     </main>
-    <dialog id="panel">
+    <dialog id="panel" aria-labelledby="modalTitle">
       <div class="modal-title">
-        <h2 id="modalTitle"></h2>
+        <button id="back" type="button">Atrás</button>
+        <h2 tabindex="-1" id="modalTitle"></h2>
         <button id="close" aria-label="Cerrar">×</button>
       </div>
       <div id="modalBody"></div>

@@ -603,3 +603,23 @@ textarea {
     flex-wrap: wrap;
   }
 }
+.modal-title #back {
+  width: auto;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 15px;
+}
+.modal-title #close {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+}
+#modalTitle {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #197577;
+  outline-offset: 3px;
+}
