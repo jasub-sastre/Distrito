@@ -8,6 +8,7 @@ import {
   string,
   event,
   agentRecord,
+  removeEmployee,
   taskRecord,
   addNote,
   agentAction,
@@ -42,6 +43,7 @@ export function createOffice({ db, save }, happier) {
     if (!agent.sessionId || (!task && !agent.contextEnabled)) return;
     const rows = await happier.history(agent.sessionId);
     for (const row of rows) {
+      if (!db.agents.includes(agent)) return;
       if (
         !["assistant", "agent"].includes(row.role) ||
         (task && task.status !== "enviada")
@@ -293,6 +295,9 @@ export function createOffice({ db, save }, happier) {
     if (launching.has(b.id))
       fail("Espera a que termine la creación de sesión.");
     switch (route) {
+      case "removeEmployee":
+        removeEmployee(db,b.id);
+        break;
       case "launch":
         await launch(find(db.agents, b.id));
         return;
@@ -369,6 +374,7 @@ export function createOffice({ db, save }, happier) {
   function state() {
     return {
       company: db.company || "",
+      formerEmployees: db.formerEmployees || [],
       agents: db.agents.map((a) => ({
         ...a,
         preview: brief(db, a),

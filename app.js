@@ -122,7 +122,8 @@ const getAgent = (id) => s.agents.find((a) => a.id === id);
 const getTask = (id) => s.tasks.find((a) => a.id === id);
 const getDoc = (id) => s.docs.find((a) => a.id === id);
 function who(id) {
-  return getAgent(id)?.name || "Sin asignar";
+  const former=s.formerEmployees?.find(a=>a.id===id);
+  return getAgent(id)?.name || (former ? former.name+" (eliminado)" : "Sin asignar");
 }
 function identity(a) {
   return (
@@ -639,6 +640,10 @@ function visit(act, id, replace = false) {
 function display() {
   const item = stack.at(-1);
   if (item) {
+    if(item.id && ["agent","profile","bind","context"].includes(item.act) && !getAgent(item.id)){
+      panel("Empleado eliminado","<p>La ficha ya no está disponible. Puedes volver al directorio.</p>");
+      return;
+    }
     screens[item.act](item.id);
     const form = $("modalBody").querySelector("form");
     if (form)
@@ -845,6 +850,7 @@ function profile(id) {
       ) +
       '</p><div class="actions">' +
       btn("agent", "Editar ficha", id) +
+      btn("removeEmployee","Eliminar empleado",id) +
       btn("context", "Ver contexto", id) +
       (a.sessionId ? btn("introduce", "Enviar contexto", id) : "") +
       btn(
@@ -1054,6 +1060,14 @@ document.addEventListener("click", async (ev) => {
   }
   b.disabled = true;
   try {
+    if(act==="removeEmployee"){
+      const name=getAgent(id)?.name;
+      if(!name || !window.confirm("¿Eliminar a "+name+" de Distrito? Se conservarán las tareas y memorias históricas. Su sesión de Happier seguirá disponible por separado."))return;
+      await change(act,{id});
+      history.go(-stack.length);
+      notice("Empleado eliminado");
+      return;
+    }
     await change(act === "read" ? "inbox" : act, { id });
     if (act === "launch" || act === "introduce") {
       if (stack.at(-1)?.act === "profile") profile(id);

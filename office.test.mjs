@@ -191,3 +191,28 @@ test("un horario vencido queda para envío manual",async()=>{
  assert.equal(task.scheduledAt,null);
  assert.match(task.scheduleNotice,/vencido/);
 });
+test("eliminar conserva autoría, memorias y tareas tras reiniciar, y revoca el acceso MCP", async()=>{
+  const {db,save,dir,agent,task}=fixture();
+  const office=createOffice({db,save},{});
+  agentAction(db,agent,task,{accion:"finalizar",resumen:"Entrega histórica"});
+  await office.mutate("removeEmployee",{id:agent.id});
+  const restored=store(dir).db;
+  assert.equal(restored.agents.length,0);
+  assert.equal(restored.formerEmployees[0].name,agent.name);
+  assert.equal(restored.tasks[0].agentId,agent.id);
+  assert.equal(restored.notes[0].agentId,agent.id);
+  assert.throws(()=>rpc(restored,agent.id,{id:1,method:"tools/list"}));
+  await assert.rejects(office.mutate("removeEmployee",{id:agent.id}));
+});
+test("bloquea la eliminación con encargos propios o delegaciones pendientes",async()=>{
+  const {db,save,agent,task}=fixture();
+  const office=createOffice({db,save},{});
+  for(const status of ["pendiente","enviando","enviada","revisar"]){
+    task.status=status;
+    await assert.rejects(office.mutate("removeEmployee",{id:agent.id}),/tareas abiertas/);
+  }
+  task.agentId=agentRecord(db,{name:"Otro"}).id;
+  task.status="pendiente";task.delegatedBy=agent.id;
+  await assert.rejects(office.mutate("removeEmployee",{id:agent.id}),/tareas abiertas/);
+  assert.equal(db.agents.length,2);
+});

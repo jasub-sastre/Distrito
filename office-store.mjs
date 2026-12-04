@@ -28,6 +28,16 @@ export function event(db, title, body = "", agentId = "") {
   });
 }
 export {store} from "./storage.mjs";
+export function removeEmployee(db, id) {
+  const agent = find(db.agents, id);
+  const open = db.tasks.filter(t => t.status !== "completada" &&
+    (t.agentId === id || (t.delegatedBy === id && t.status === "pendiente")));
+  if (open.length) fail("Antes de eliminar este empleado, revisa sus tareas abiertas: " + open.map(t => t.title).join(", "));
+  db.formerEmployees ??= [];
+  db.formerEmployees.push({id, name:agent.name, removedAt:now()});
+  db.agents.splice(db.agents.indexOf(agent), 1);
+  event(db, "Empleado eliminado", agent.name, id);
+}
 export function agentRecord(db, b) {
   const old = b.id ? find(db.agents, b.id) : null;
   const a = {
