@@ -171,7 +171,7 @@ export function createOffice({ db, save }, happier) {
         }
         // Despacha un solo nivel, dentro del alcance aprobado para el agente de origen.
         for (const task of db.tasks.filter(
-          (t) => t.delegatedBy && t.status === "pendiente",
+          (t) => t.delegatedBy && t.status === "pendiente" && !t.scheduledAt && !t.scheduleNotice,
         )) {
           const source = find(db.agents, task.delegatedBy),
             target = find(db.agents, task.agentId);
@@ -386,5 +386,30 @@ export function createOffice({ db, save }, happier) {
       connection: { error: errors.join(" · "), updatedAt },
     };
   }
-  return { state, refresh, mutate };
+  async function tick(time=Date.now()){
+    const due=db.tasks.filter(t=>t.status==="pendiente" && t.scheduledAt && Date.parse(t.scheduledAt)<=time)
+      .sort((a,b)=>a.scheduledAt.localeCompare(b.scheduledAt));
+    await Promise.all(due.map(async t=>{
+      const agent=find(db.agents,t.agentId);
+      if(time-Date.parse(t.scheduledAt)>=300000){
+        t.scheduleNotice="Horario vencido. Reprograma o envía manualmente.";
+        t.scheduledAt=null;
+        t.schedule="";
+        event(db,"Horario vencido",t.title,agent.id);
+        save();
+        return;
+      }
+      if(launching.has(agent.id)||db.tasks.some(x=>x.agentId===agent.id&&activeTask(x)))return;
+      const machineId=agent.machineId||sessions.find(x=>x.id===agent.sessionId)?.machineId;
+      if(!machines.some(m=>m.id===machineId&&m.online))return;
+      try{await dispatch(t.id);}
+      catch(error){
+        if(t.status==="pendiente"){
+          t.scheduleNotice=error.message;t.scheduledAt=null;t.schedule="";
+          event(db,"Revisar programación",error.message,agent.id);save();
+        }
+      }
+    }));
+  }
+  return { state, refresh, mutate, tick };
 }

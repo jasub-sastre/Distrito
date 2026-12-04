@@ -12,7 +12,8 @@ const root = fileURLToPath(new URL(".", import.meta.url));
 const dataDir = process.env.OFFICE_DATA || join(root, "data");
 const { db, save } = store(dataDir);
 const port = Number(process.env.OFFICE_PORT || 4371);
-const { state, refresh, mutate } = createOffice({ db, save }, happier);
+const { state, refresh, mutate, tick } = createOffice({ db, save }, happier);
+setInterval(()=>void tick().catch(console.error),5000).unref();
 const files = new Map([
   ["/", ["index.html", "text/html"]],
   ["/app.js", ["app.js", "text/javascript"]],

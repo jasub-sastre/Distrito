@@ -73,6 +73,10 @@ export function agentRecord(db, b) {
   return a;
 }
 export function taskRecord(db, b) {
+  const schedule=string(b.schedule,16);
+  const date=new Date(schedule+"-05:00");
+  if(schedule && (!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(schedule)||!Number.isFinite(+date)||+date<=Date.now()||new Date(+date-18000000).toISOString().slice(0,16)!==schedule))
+    fail("Elige una fecha futura válida en hora de Colombia.");
   const old = b.id ? find(db.tasks, b.id) : null;
   if (old && old.status !== "pendiente")
     fail("La tarea ya salió de preparación.");
@@ -82,6 +86,9 @@ export function taskRecord(db, b) {
     body: string(b.body),
     agentId: find(db.agents, b.agentId).id,
     status: "pendiente",
+    schedule,
+    scheduledAt:schedule?date.toISOString():null,
+    scheduleNotice:"",
     createdAt: old?.createdAt || now(),
   };
   if (old) Object.assign(old, item);

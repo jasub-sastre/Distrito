@@ -169,3 +169,25 @@ test("el coordinador funciona con un adaptador aislado y conserva documentos ant
   assert.equal(office.state().docs[0].path, "");
   assert.deepEqual(office.state().errors, []);
 });
+test("programación colombiana persiste, respeta la hora y evita envíos dobles",async()=>{
+ const {db,save,agent,task,dir}=fixture();
+ agent.machineId="pc";agent.sessionId="sesion";
+ const schedule=new Date(Date.now()+86400000).toISOString().slice(0,16);
+ taskRecord(db,{...task,schedule});save();
+ const sent=[];
+ const office=createOffice(store(dir),{listMachines:async()=>[{id:"pc",online:true}],listSessions:async()=>[],sendMessage:async(...args)=>sent.push(args)});
+ await office.refresh();
+ const due=Date.parse(schedule+"-05:00");
+ await office.tick(due-1);assert.equal(sent.length,0);
+ await Promise.all([office.tick(due),office.tick(due)]);
+ assert.equal(sent.length,1);
+ assert.equal(office.state().tasks[0].status,"enviada");
+});
+test("un horario vencido queda para envío manual",async()=>{
+ const {db,save,task}=fixture();
+ taskRecord(db,{...task,schedule:new Date(Date.now()+86400000).toISOString().slice(0,16)});
+ const office=createOffice({db,save},{});
+ await office.tick(Date.parse(task.scheduledAt)+300000);
+ assert.equal(task.scheduledAt,null);
+ assert.match(task.scheduleNotice,/vencido/);
+});

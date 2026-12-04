@@ -269,6 +269,11 @@ function home() {
     )
   );
 }
+function taskTiming(t){
+  if(t.scheduleNotice)return e(t.scheduleNotice);
+  if(!t.schedule)return "";
+  return (t.status==="pendiente"?"Programada · ":"Horario previsto · ")+e(t.schedule.replace("T"," "))+" · Colombia";
+}
 function tasks() {
   return (
     title(
@@ -285,6 +290,7 @@ function tasks() {
             e(t.title) +
             '</b><div class="meta">' +
             e(who(t.agentId)) +
+            (taskTiming(t)?"<br>"+taskTiming(t):"")+
             '</div></div><div class="actions">' +
             tag(t.status) +
             btn("showtask", "Ver tarea", t.id) +
@@ -897,7 +903,8 @@ function taskForm(id) {
           [["", "Elegir empleado"], ...s.agents.map((a) => [a.id, a.name])],
           t.agentId,
         ) +
-        area("body", "Encargo y criterios de entrega", t.body, true),
+        area("body", "Encargo y criterios de entrega", t.body, true)+
+        '<label>Programar envío único · hora de Colombia<input type="datetime-local" name="schedule" value="'+e(t.schedule||"")+'"></label><p>Al guardar con fecha, Distrito enviará la tarea automáticamente. Espera hasta cinco minutos si el equipo o empleado está ocupado. Deja la fecha vacía para envío manual.</p>',
       id,
     ),
   );
@@ -932,6 +939,7 @@ function showTask(id) {
       e(t.body) +
       "</p>" +
       taskEvidence(t) +
+      '<p>'+taskTiming(t)+'</p>'+
       (t.status === "revisar"
         ? "<p>Comprueba en Happier si llegó el encargo antes de reintentarlo.</p>" +
           btn("dispatch", "Reintentar envío", id, "primary")
@@ -939,7 +947,7 @@ function showTask(id) {
       '<div class="actions">' +
       (t.status === "pendiente"
         ? btn("task", "Editar", id) +
-          btn("dispatch", "Enviar al agente", id, "primary")
+          btn("dispatch", t.schedule?"Enviar ahora":"Enviar al agente", id, "primary")
         : "") +
       (["enviada", "revisar"].includes(t.status)
         ? btn("complete", "Marcar completada", id)
