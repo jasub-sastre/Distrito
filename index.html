@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#192e34" />
+    <title>Oficina · Distrito</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <aside class="side">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span
+        ><span>Distrito</span>
+      </div>
+      <div class="menu-label">ESPACIO DE TRABAJO</div>
+      <nav id="nav" aria-label="Navegación principal"></nav>
+      <div class="side-end">
+        <span class="lamp" id="lamp"></span>
+        <div>
+          <b>Happier</b><small id="connection">Comprobando conexión</small>
+        </div>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <span class="breadcrumb"
+          >Workspace <span>/</span> <b id="crumb">Oficina</b></span
+        ><button class="subtle" id="refresh">Actualizar</button>
+      </header>
+      <div id="content" aria-live="off"></div>
+    </main>
+    <dialog id="panel">
+      <div class="modal-title">
+        <h2 id="modalTitle"></h2>
+        <button id="close" aria-label="Cerrar">×</button>
+      </div>
+      <div id="modalBody"></div>
+    </dialog>
+    <div id="toast" role="status"></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
