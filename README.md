@@ -6,6 +6,8 @@ Ejecuta `npm start` y abre http://127.0.0.1:4371/. Usa `npm test` para probar co
 
 ## Arquitectura
 
+Consulta la [wiki de Distrito](docs/Home.md) para ver los diagramas, el flujo de los agentes y la guía de operación.
+
 Distrito funciona como un monolito modular. Un proceso en el computador principal coordina las escrituras y Happier distribuye las sesiones. Separar la coordinación del transporte permite probar el flujo sin iniciar agentes reales. [Arquitectura de aplicaciones web de Microsoft](https://learn.microsoft.com/en-us/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures)
 
 | Módulo | Responsabilidad |
