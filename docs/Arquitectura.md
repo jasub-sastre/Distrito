@@ -1,6 +1,6 @@
 # Arquitectura
 
-Distrito es un monolito modular en Jasub. Happier ejecuta las sesiones en el equipo seleccionado. El navegador de Distrito y su MCP HTTP usan la interfaz local.
+Distrito es un monolito modular en PC1. Happier ejecuta las sesiones en el equipo seleccionado. El navegador de Distrito y su MCP HTTP usan la interfaz local.
 
 ```mermaid
 flowchart LR
@@ -8,8 +8,8 @@ flowchart LR
     HTTP --> Runtime["office-runtime.mjs"]
     Runtime --> Bridge["bridge.mjs · CLI y MCP de Happier"]
     Bridge <--> Happier["Happier Cloud"]
-    Happier <--> Jasub["Agentes en Jasub"]
-    Happier <--> Scarlett["Agentes en Scarlett"]
+    Happier <--> PC1["Agentes en PC1"]
+    Happier <--> PC2["Agentes en PC2"]
     HTTP --> Library["library.mjs · biblioteca"]
     HTTP --> Tools["distrito.mjs · herramientas"]
     Runtime --> Tools

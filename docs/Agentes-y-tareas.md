@@ -29,7 +29,7 @@ El agente puede pedir `list_team`, `list_documents`, `read_document`, `read_memo
 
 En **Tareas → Nueva tarea**, selecciona el empleado, escribe el encargo y elige fecha y hora en **Programar envío único**. Usa hora de Colombia. Guarda la ficha. Mientras esté pendiente puedes editar el horario, quitarlo para volver al modo manual o elegir **Enviar ahora**.
 
-El programador corre en el servidor de Distrito en Jasub, incluso con el navegador cerrado. Jasub debe permanecer despierto con Distrito activo y Happier debe poder alcanzar el equipo del empleado. El servidor revisa los horarios cada cinco segundos y espera hasta cinco minutos por un equipo disponible o por un empleado ocupado. Si vence ese margen, deja un aviso en la bandeja y conserva la tarea para reprogramarla. La marca de envío indica que Happier recibió el encargo. La entrega del agente se registra por separado.
+El programador corre en el servidor de Distrito en PC1, incluso con el navegador cerrado. PC1 debe permanecer despierto con Distrito activo y Happier debe poder alcanzar el equipo del empleado. El servidor revisa los horarios cada cinco segundos y espera hasta cinco minutos por un equipo disponible o por un empleado ocupado. Si vence ese margen, deja un aviso en la bandeja y conserva la tarea para reprogramarla. La marca de envío indica que Happier recibió el encargo. La entrega del agente se registra por separado.
 
 ## Eliminar un empleado
 

@@ -2,6 +2,8 @@
 
 Oficina local para agentes de Happier. Requiere Node.js 22.4 o posterior y una CLI de Happier vinculada. Puedes indicar su ruta a happier.mjs mediante HAPPIER_CLI_PATH.
 
+En Windows puedes definir `HAPPIER_CLI_PATH` de forma local en `distrito.local.cmd`, con una l?nea como `set "HAPPIER_CLI_PATH=C:\ruta\a\Happier\node_modules\@happier-dev\cli\bin\happier.mjs"`. El lanzador `Abrir Distrito.cmd` carga ese archivo y Git lo ignora.
+
 Ejecuta `npm start` y abre http://127.0.0.1:4371/. Usa `npm test` para probar con datos temporales.
 
 ## Arquitectura

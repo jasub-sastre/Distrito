@@ -1,34 +1,36 @@
 # Tutorial de uso de Distrito
 
-## 1. Abrir Distrito después de encender Jasub
+En esta gu?a, **PC1** ejecuta Distrito y **PC2** es un equipo remoto. Usa los nombres reales que aparecen en Happier para seleccionarlos. Sustituye las rutas de ejemplo por las de tu instalaci?n.
 
-1. Enciende Jasub, inicia tu sesión de Windows y conéctalo a internet.
-2. Abre el Explorador de archivos y entra en `C:\Users\INTEL\Documents\ChatGPT\Agentic Business`.
+## 1. Abrir Distrito después de encender PC1
+
+1. Enciende PC1, inicia tu sesión de Windows y conéctalo a internet.
+2. Abre el Explorador de archivos y entra en la carpeta donde guardaste Distrito, por ejemplo `C:\ruta\a\Distrito`.
 3. Abre **Abrir Distrito.cmd** y deja la ventana abierta. Esa ventana ejecuta el servidor de Distrito.
-4. Abre [Distrito](http://127.0.0.1:4371/) en el navegador de Jasub. Si la interfaz ya estaba abierta, actualízala.
+4. Abre [Distrito](http://127.0.0.1:4371/) en el navegador de PC1. Si la interfaz ya estaba abierta, actualízala.
 5. Pulsa **Actualizar** y revisa el indicador de Happier en la barra lateral.
 
 También puedes abrir PowerShell en esa carpeta y ejecutar `npm start`. Necesitas Node.js instalado.
 
-## 2. Reconectar Jasub y Scarlett después de reiniciarlos
+## 2. Reconectar PC1 y PC2 después de reiniciarlos
 
 Happier necesita un servicio en cada computador para recibir solicitudes. Para comprobarlo, abre PowerShell en cada equipo con el mismo usuario de Windows que utilizaste para vincularlo.
 
-En **Jasub**, ejecuta:
+En **PC1**, ejecuta:
 
 ```powershell
-& 'C:\Users\INTEL\Desktop\MY NORMAL STUFF\Work\Software\Happier\node_modules\.bin\happier.cmd' auth status
+& 'C:\ruta\a\Happier\node_modules\.bin\happier.cmd' auth status
 ```
 
 Si indica que el servicio está detenido, ejecuta:
 
 ```powershell
-& 'C:\Users\INTEL\Desktop\MY NORMAL STUFF\Work\Software\Happier\node_modules\.bin\happier.cmd' daemon start-sync
+& 'C:\ruta\a\Happier\node_modules\.bin\happier.cmd' daemon start-sync
 ```
 
 Deja abierta esa ventana mientras uses el servicio.
 
-En **Scarlett**, comprueba el estado con:
+En **PC2**, comprueba el estado con:
 
 ```powershell
 happier.cmd auth status
@@ -36,7 +38,7 @@ happier.cmd auth status
 
 Si el servicio está detenido, ejecuta `happier.cmd daemon start-sync` y deja la ventana abierta. Si PowerShell no reconoce el comando, busca la instalación de Happier de ese equipo o abre la aplicación de escritorio de Happier.
 
-Después vuelve a Jasub, abre [Happier Cloud](https://cloud.happier.dev/) y comprueba que ambos equipos aparecen en la misma cuenta. En Distrito pulsa **Actualizar** y revisa el selector de equipos al editar un empleado. Para comprobar la conexión de Scarlett, crea una sesión allí y pídele el nombre del equipo. Si una sesión antigua muestra un mensaje en cola, abre esa sesión en Happier y revisa la opción de reintentar.
+Después vuelve a PC1, abre [Happier Cloud](https://cloud.happier.dev/) y comprueba que ambos equipos aparecen en la misma cuenta. En Distrito pulsa **Actualizar** y revisa el selector de equipos al editar un empleado. Para comprobar la conexión de PC2, crea una sesión allí y pídele el nombre del equipo. Si una sesión antigua muestra un mensaje en cola, abre esa sesión en Happier y revisa la opción de reintentar.
 
 Happier también documenta `happier daemon install` para instalar el servicio como tarea de usuario al iniciar sesión en Windows. Comprueba el resultado con `happier daemon service status`. [Documentación del servicio de Happier](https://docs.happier.dev/apps/daemon)
 
@@ -68,7 +70,7 @@ Los archivos de texto UTF-8 reconocidos se importan como texto hasta 24.000 cara
 
 Una tarea sin fecha queda pendiente para que la envíes desde su ficha. Para programarla, indica una fecha y hora futura en **Programar envío único**. La hora es de Colombia.
 
-Jasub debe permanecer despierto con Distrito funcionando y el equipo elegido debe estar disponible en Happier. Distrito espera hasta cinco minutos si el equipo o empleado está ocupado. Después deja un aviso y conserva la ficha para reprogramarla. Consulta los resultados y memorias desde la ficha de la tarea o del empleado. [Detalles de tareas y delegación](Agentes-y-tareas)
+PC1 debe permanecer despierto con Distrito funcionando y el equipo elegido debe estar disponible en Happier. Distrito espera hasta cinco minutos si el equipo o empleado está ocupado. Después deja un aviso y conserva la ficha para reprogramarla. Consulta los resultados y memorias desde la ficha de la tarea o del empleado. [Detalles de tareas y delegación](Agentes-y-tareas)
 
 ## 7. Bandeja, permisos y estadísticas
 

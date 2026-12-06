@@ -10,11 +10,7 @@ const relativeCli = "node_modules/@happier-dev/cli/bin/happier.mjs";
 const cli =
   process.env.HAPPIER_CLI_PATH ||
   [
-    join(
-      homedir(),
-      "Desktop/MY NORMAL STUFF/Work/Software/Happier",
-      relativeCli,
-    ),
+    join(process.cwd(), relativeCli),
     join(process.env.APPDATA || homedir(), "npm", relativeCli),
   ].find(existsSync);
 
